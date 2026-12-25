@@ -8,7 +8,7 @@ let showMenu = false;
 let menuButtonVisible = false;
 let autoplayConfirmed = false;
 let volume = 0.85;
-const playbackStartTimeout = 10000;
+const playbackStartTimeout = 30000;
 const bgMediaResumeDelay = 2000;
 let isScoreShown = false;
 const hasBgVideo = PikaraokeConfig.hasBgVideo;
@@ -95,8 +95,22 @@ const testAutoplayCapability = async () => {
 const handleConfirmation = () => {
   $('#permissions-modal').removeClass('is-active');
   autoplayConfirmed = true;
+  registerSplash();
   updateBackgroundMediaState(true);
   loadNowPlaying();
+};
+
+// A phone that opens /splash must not become the screen that runs the queue.
+const isPhone = /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent);
+let registeredSocketId = null;
+
+// Once per connection, and only when this screen can really play: registering
+// twice makes the server demote the master to slave.
+const registerSplash = () => {
+  if (isPhone || !autoplayConfirmed || !socket.connected) return;
+  if (registeredSocketId === socket.id) return;
+  registeredSocketId = socket.id;
+  socket.emit("register_splash");
 };
 
 const hideVideo = () => {
@@ -104,11 +118,17 @@ const hideVideo = () => {
 }
 
 const endSong = async (reason = null, showScore = false) => {
+  const endedUrl = currentVideoUrl;
   if (showScore && !PikaraokeConfig.disableScore) {
     isScoreShown = true;
     await startScore(withBasePath("/static/"));
     isScoreShown = false;
+    // Skipped during the score: the next song may already own the player.
+    if (currentVideoUrl !== endedUrl) return;
   }
+  // The server cannot tell which song an end report is about, so a song it
+  // already ended must not be reported again.
+  const alreadyEnded = nowPlaying.now_playing_url !== endedUrl;
   currentVideoUrl = null;
   if (hlsInstance) {
     hlsInstance.destroy();
@@ -119,6 +139,7 @@ const endSong = async (reason = null, showScore = false) => {
   $("#video-source").attr("src", "");
   video.load();
   hideVideo();
+  if (alreadyEnded) return;
   if (isMaster) {
     socket.emit("end_song", reason);
   } else {
@@ -219,7 +240,7 @@ const updateBackgroundMediaState = (immediate = false) => {
 const flashNotification = (message, categoryClass) => {
   const sn = $("#splash-notification");
   if (sn.html()) return;
-  sn.html(message);
+  sn.text(message);
   sn.addClass(categoryClass);
   sn.fadeIn();
   setTimeout(() => {
@@ -277,19 +298,18 @@ const handleNowPlayingUpdate = (np) => {
   if (np.now_playing) {
 
     // Handle updating now playing HTML
-    let nowPlayingHtml = `<span>${np.now_playing}</span> `;
+    const $nowPlayingSong = $("#now-playing-song").empty().append($("<span>").text(np.now_playing), " ");
     if (np.now_playing_transpose !== 0) {
-      nowPlayingHtml += `<span class='is-size-6 has-text-success'><b>Key</b>: ${getSemitonesLabel(np.now_playing_transpose)} </span>`;
+      $nowPlayingSong.append(`<span class='is-size-6 has-text-success'><b>Key</b>: ${getSemitonesLabel(np.now_playing_transpose)} </span>`);
     }
-    $("#now-playing-song").html(nowPlayingHtml);
-    $("#now-playing-singer").html(np.now_playing_user);
+    $("#now-playing-singer").text(np.now_playing_user);
     $("#now-playing").fadeIn();
   } else {
     $("#now-playing").fadeOut();
   }
   if (np.up_next) {
-    $("#up-next-song").html(np.up_next);
-    $("#up-next-singer").html(np.next_user);
+    $("#up-next-song").text(np.up_next);
+    $("#up-next-singer").text(np.next_user);
     $("#up-next").fadeIn();
   } else {
     $("#up-next").fadeOut();
@@ -382,6 +402,8 @@ const handleNowPlayingUpdate = (np) => {
     }
 
     setTimeout(() => {
+      // This timer outlives a skipped song and must not end the next one.
+      if (currentVideoUrl !== streamUrl) return;
       if (!isMediaPlaying(video) && !video.paused) {
         endSong("failed to start");
       }
@@ -454,7 +476,11 @@ const setupVideoPlayer = () => {
   video.addEventListener("play", () => {
     $("#video-container").show();
     if (isMaster) {
-      setTimeout(() => { socket.emit("start_song") }, 1200);
+      const startedUrl = currentVideoUrl;
+      setTimeout(() => {
+        // Skipped in the meantime: a late report would mark an empty player as playing.
+        if (nowPlaying.now_playing_url === startedUrl) socket.emit("start_song");
+      }, 1200);
     }
   });
 
@@ -576,7 +602,7 @@ const applyPreferencesReset = (defaults) => {
 const setupSocketEvents = () => {
   socket.on('connect', () => {
     console.log('Socket connected');
-    socket.emit("register_splash");
+    registerSplash();
   });
   socket.on('splash_role', (role) => {
     isMaster = (role === "master");
@@ -733,5 +759,5 @@ handleSocketRecovery();
 // Fallback: if socket connected before listeners were attached, register now
 if (socket.connected) {
   console.log('Socket already connected, registering splash...');
-  socket.emit("register_splash");
+  registerSplash();
 }

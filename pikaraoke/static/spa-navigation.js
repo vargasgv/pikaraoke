@@ -269,6 +269,8 @@
 
             const response = await fetch(fetchUrl, {
                 method: 'GET',
+                // A dead Wi-Fi request would otherwise block every later tap.
+                signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'text/html',

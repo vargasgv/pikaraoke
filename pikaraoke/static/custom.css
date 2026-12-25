@@ -417,3 +417,186 @@ body.hide-cursor * {
   font-variant-numeric: tabular-nums;
   gap: 12px;
 }
+
+/* === FESTA DE NATAL: inicio ===
+   Tema claro para projetor fraco e celular. Reverter = apagar daqui ate o fim. */
+:root {
+  --dark-bg-primary: #fdf6ea;
+  --dark-bg-secondary: #f6ead7;
+  --dark-bg-tertiary: #ffffff;
+  --dark-text-primary: #1c1c1c;
+  --dark-text-secondary: #1c1c1c;
+  --dark-text-muted: #555555;
+  --dark-text-light: #2b2b2b;
+  --dark-border: #cdb99a;
+  --dark-border-light: #8a7a60;
+  --dark-primary: #a31621;
+  --dark-link: #0b5d2a;
+  --dark-link-hover: #084520;
+  --dark-info: #0b5d2a;
+  --dark-success: #0b5d2a;
+  --dark-warning: #f1b70e;
+  --dark-danger: #a31621;
+  --natal-red: #a31621;
+  --natal-green: #0b5d2a;
+  --natal-ink: #1c1c1c;
+}
+/* O html traz data-theme="dark": as variaveis do Bulma precisam da mesma forca. */
+html[data-theme="dark"] {
+  color-scheme: light;
+  --bulma-scheme-main-l: 100%;
+  --bulma-scheme-main-bis-l: 97%;
+  --bulma-scheme-main-ter-l: 95%;
+  --bulma-background-l: 95%;
+  --bulma-border-l: 80%;
+  --bulma-border-weak-l: 88%;
+  --bulma-text-weak-l: 33%;
+  --bulma-text-l: 15%;
+  --bulma-text-strong-l: 10%;
+  --bulma-text-title-l: 10%;
+}
+.has-text-warning { color: var(--natal-red) !important; }
+.has-text-success { color: var(--natal-green) !important; }
+.has-text-danger,
+.button.is-danger.is-outlined { color: var(--natal-red) !important; }
+.input,
+.textarea,
+.select select { color: var(--natal-ink); }
+.playing_gif { filter: brightness(0.6); }
+.has-text-info { color: #0a4f7d !important; }
+.has-text-grey,
+.has-text-grey-light { color: #555 !important; }
+.has-background-dark,
+.has-background-black-bis { background-color: #f6ead7 !important; }
+.control-box a,
+.table-toggle { color: var(--natal-green); }
+.control-box a:hover { color: var(--natal-red); }
+.pagination-page-info b { color: var(--natal-ink); }
+.dl-bar { background-color: #d8c7a8; }
+.session-ribbon { background-color: #f6ead7 !important; color: #2b2b2b !important; }
+.content tr:nth-child(even),
+ul.search_result_items li:nth-child(odd) { background-color: #f9f1e2 !important; }
+
+/* Texto branco so sobre vermelho e verde escuros. */
+.navbar .navbar-item,
+.navbar .navbar-link,
+.navbar .navbar-burger,
+.navbar .navbar-dropdown a.navbar-item:not(.is-active, .is-selected) { color: #fff; }
+.navbar .navbar-item.is-active,
+.navbar .navbar-dropdown a.navbar-item.is-active { background-color: #7a0c14; color: #fff; }
+.navbar { border-bottom: 4px solid var(--natal-green); }
+.navbar-link:not(.is-arrowless)::after { --bulma-navbar-dropdown-arrow: #fff; }
+.button.is-primary,
+.button.is-link,
+.button.is-info,
+.button.is-success,
+.notification.is-primary,
+.notification.is-link,
+.notification.is-info,
+.notification.is-success,
+.notification.is-danger,
+.tag.is-primary:not(.is-light),
+.tag.is-info:not(.is-light),
+.tag.is-success:not(.is-light),
+.tag.is-danger:not(.is-light),
+.pagination-link.is-current { color: #fff; }
+.button.is-info:hover,
+.button.is-success:hover,
+.button.is-link:hover { background-color: #084520; color: #fff; }
+
+@media screen and (max-width: 1088px) {
+  /* Cada icone da barra ganha o nome embaixo. */
+  #brand { padding-left: 0 !important; }
+  .navbar-brand > .navbar-item {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 6px 2px;
+  }
+  .navbar-brand > .navbar-item > span {
+    display: block !important;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .navbar-brand > .navbar-burger { align-self: center; flex: 0 0 auto; margin-left: 0; }
+  .content .button:not(.is-small),
+  .content .input { min-height: 48px; }
+}
+
+@media screen and (max-width: 767px) {
+  /* Resultado da busca: miniatura menor e um botao so, para caber mais musicas. */
+  ul.search_result_items li { flex-direction: row !important; align-items: flex-start !important; }
+  #search-results .img-wrapper { width: 104px !important; }
+  #search-results .img-wrapper::before { width: 40px !important; height: 40px !important; }
+  #search-results .img-wrapper::after { font-size: 1.1rem !important; }
+  .search_result_items_meta {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    overflow-wrap: anywhere;
+  }
+  .search_result_items_actions .search_result_items_download[data-queue=""] { display: none; }
+}
+
+/* Telao: #logo-container so existe no /splash. O video continua com fundo preto. */
+body:has(#logo-container) { background: #fdf6ea !important; min-height: 0; }
+#logo-container { border: 14px solid var(--natal-red); outline: 6px solid var(--natal-green); outline-offset: -20px; }
+#bg-video-container { display: none !important; }
+#session-name { color: var(--natal-red) !important; font-weight: 700 !important; text-shadow: none !important; }
+#top-container,
+#bottom-container { padding: 28px 32px !important; pointer-events: none; }
+#up-next,
+#now-playing {
+  background: #fffdf8;
+  border: 3px solid var(--natal-green);
+  border-left: 14px solid var(--natal-red);
+  border-radius: 14px;
+  padding: 10px 20px;
+  text-align: left !important;
+  text-shadow: none !important;
+}
+#now-playing { border-left-color: var(--natal-green); }
+#bottom-container #up-next { max-width: 60vw; font-size: clamp(1.4rem, 2.1vw, 2.6rem) !important; }
+#top-container #now-playing { max-width: 50vw; font-size: clamp(1.1rem, 1.4vw, 1.8rem) !important; }
+#up-next .icon-mic-1,
+#now-playing .icon-mic-1 { margin-right: 0.3em; }
+.logo { background: var(--natal-green); border-radius: 24px; padding: 20px 28px; }
+#up-next *,
+#now-playing * { color: var(--natal-ink) !important; }
+#up-next-song { font-weight: 700; }
+#up-next #up-next-singer,
+#now-playing #now-playing-singer { color: var(--natal-green) !important; font-weight: 700; }
+#qr-code {
+  background: #fff;
+  border: 3px solid var(--natal-red);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+}
+#qr-code { max-width: none !important; }
+#qr-code img { width: clamp(150px, 16vw, 320px) !important; }
+/* Durante a musica tudo encolhe, para nao cobrir a letra. */
+body:has(#video-container:not([style*="none"])) #qr-code img { width: clamp(110px, 9vw, 180px) !important; }
+body:has(#video-container:not([style*="none"])) #bottom-container #up-next {
+  max-width: 45vw;
+  font-size: clamp(1.1rem, 1.5vw, 1.9rem) !important;
+}
+#qr-code .stroke { color: var(--natal-ink); text-shadow: none; font-weight: 700; }
+#qr-code::before {
+  content: "Peça sua música";
+  display: block;
+  color: var(--natal-red);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+#clock { color: var(--natal-ink) !important; text-shadow: none; }
+#screensaver { background-color: #fdf6ea; }
+#score { background: #fdf6ea !important; }
+#your-score-text,
+#score-review-text { color: var(--natal-ink); text-shadow: none; }
+#score-number-text { color: var(--natal-red); text-shadow: none; }
+/* === FESTA DE NATAL: fim === */
