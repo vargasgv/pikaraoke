@@ -91,6 +91,9 @@ class Karaoke:
     events: EventSystem
     preferences: PreferenceManager
 
+    # Kept current by the splash socket events; the run loop reads it.
+    splash_connected: bool = False
+
     def __init__(
         self,
         # Non-preference parameters (keep their own defaults)
@@ -696,7 +699,12 @@ class Karaoke:
                     self.reset_now_playing()
 
                 # Start next song from queue if not currently playing
-                if len(self.queue_manager.queue) > 0 and not self.playback_controller.is_playing:
+                # Hold the queue while no TV is open, or songs time out and are lost.
+                if (
+                    len(self.queue_manager.queue) > 0
+                    and not self.playback_controller.is_playing
+                    and self.splash_connected
+                ):
                     self.reset_now_playing()
                     # Splash delay between songs
                     splash_delay = self.preferences.get_or_default("splash_delay")

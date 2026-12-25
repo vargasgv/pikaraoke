@@ -1,15 +1,22 @@
 """Playback control routes for skip, pause, volume, and transpose."""
 
 import flask_babel
-from flask import redirect, request, url_for
+from flask import abort, redirect, request, url_for
 from flask_smorest import Blueprint
 
-from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance
+from pikaraoke.lib.current_app import broadcast_event, get_karaoke_instance, is_admin
 
 _ = flask_babel.gettext
 
 
 controller_bp = Blueprint("controller", __name__)
+
+
+@controller_bp.before_request
+def require_admin() -> None:
+    """Playback control belongs to the host; with no password set everyone is one."""
+    if not is_admin():
+        abort(403)
 
 
 @controller_bp.route("/skip", methods=["POST"])

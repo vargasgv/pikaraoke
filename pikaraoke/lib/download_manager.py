@@ -497,12 +497,7 @@ class DownloadManager:
                 self.active_download["progress"] = 100
                 self.active_download["status"] = "complete"
 
-            if enqueue:
-                # MSG: Message shown after the download is completed and queued
-                self._events.emit(
-                    "notification", _("Downloaded and queued: %s") % displayed_title, "success"
-                )
-            else:
+            if not enqueue:
                 # MSG: Message shown after the download is completed but not queued
                 self._events.emit("notification", _("Downloaded: %s") % displayed_title, "success")
 
@@ -524,7 +519,11 @@ class DownloadManager:
 
             if enqueue:
                 if song_path:
-                    self._queue_manager.enqueue(song_path, user, log_action=False)
+                    queued, message = self._queue_manager.enqueue(song_path, user, log_action=False)
+                    if queued:
+                        # MSG: Message shown after the download is completed and queued
+                        message = _("Downloaded and queued: %s") % displayed_title
+                    self._events.emit("notification", message, "success" if queued else "warning")
                 else:
                     # MSG: Message shown after the download is completed but the adding to queue fails
                     self._events.emit(

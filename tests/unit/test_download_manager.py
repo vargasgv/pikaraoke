@@ -62,7 +62,7 @@ def song_manager():
 @pytest.fixture
 def queue_manager():
     """Create a mock QueueManager."""
-    return MagicMock()
+    return MagicMock(enqueue=MagicMock(return_value=[True, "queued"]))
 
 
 @pytest.fixture

@@ -173,6 +173,8 @@ def queue_edit(query):
 
 def _do_enqueue(song: str, user: str) -> str:
     k = get_karaoke_instance()
+    # The pages build rows as HTML strings, so a name must not carry a tag.
+    user = user.replace("<", "").replace(">", "")[:40]
     rc = k.queue_manager.enqueue(song, user)
     broadcast_event("queue_update")
     song_title = k.song_manager.display_name_from_path(song)

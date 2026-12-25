@@ -82,6 +82,18 @@ def get_youtube_id_from_url(url: str) -> str | None:
     return video_id
 
 
+def canonical_youtube_url(url_or_id: str) -> str | None:
+    """Validate a YouTube URL or 11-char video ID and return the canonical watch URL.
+
+    Rebuilding the URL keeps guest text out of the yt-dlp command line.
+    """
+    if YOUTUBE_ID_PATTERN.fullmatch(url_or_id):
+        video_id = url_or_id
+    else:
+        video_id = get_youtube_id_from_url(url_or_id)
+    return f"https://www.youtube.com/watch?v={video_id}" if video_id else None
+
+
 def upgrade_youtubedl() -> str:
     """Upgrade yt-dlp to the latest version.
 
@@ -203,7 +215,7 @@ def build_ytdl_download_command(
         cmd += ["--proxy", youtubedl_proxy]
     if additional_args:
         cmd += shlex.split(additional_args)
-    cmd += [video_url]
+    cmd += ["--", video_url]
     return cmd
 
 
@@ -218,7 +230,7 @@ def get_search_results(query: str) -> list[SearchResult]:
     """
     logging.info(f"Searching YouTube for: {query}")
     num_results = 10
-    yt_search = f'ytsearch{num_results}:"{query}"'
+    yt_search = f"ytsearch{num_results}:{query}"
     cmd = yt_dlp_cmd + ["-j", "--no-playlist", "--flat-playlist", yt_search]
     logging.debug(f"yt-dlp search command: {' '.join(cmd)}")
     try:
@@ -268,7 +280,7 @@ def _resolve_stream_url(video_url: str) -> str | None:
         "youtube:player_client=android",
     ]
     cmd += _js_runtime_args()
-    cmd += [video_url]
+    cmd += ["--", video_url]
     logging.debug(f"yt-dlp get stream URL command: {' '.join(cmd)}")
     try:
         result = subprocess.run(cmd, capture_output=True, timeout=15)

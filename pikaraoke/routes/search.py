@@ -8,7 +8,11 @@ from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
 from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name
-from pikaraoke.lib.youtube_dl import get_search_results, get_stream_url
+from pikaraoke.lib.youtube_dl import (
+    canonical_youtube_url,
+    get_search_results,
+    get_stream_url,
+)
 
 _ = flask_babel.gettext
 
@@ -80,8 +84,11 @@ def preview(query):
 def download(form):
     """Download a video from YouTube."""
     k = get_karaoke_instance()
-    song = form["song_url"]
-    user = form["song_added_by"]
+    song = canonical_youtube_url(form["song_url"])
+    if song is None:
+        return jsonify({"error": "Invalid YouTube URL"}), 400
+    # The pages build rows as HTML strings, so a name must not carry a tag.
+    user = form["song_added_by"].replace("<", "").replace(">", "")[:40]
     title = form["song_title"]
     queue = form.get("queue", False)
 

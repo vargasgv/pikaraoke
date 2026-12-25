@@ -46,6 +46,7 @@ def setup_socket_events(socketio):
         global master_splash_id
         sid = request.sid
         splash_connections.add(sid)
+        get_karaoke_instance().splash_connected = True
         logging.info(f"Splash screen registered: {sid}")
 
         if master_splash_id is None:
@@ -78,6 +79,7 @@ def setup_socket_events(socketio):
         sid = request.sid
         if sid in splash_connections:
             splash_connections.remove(sid)
+            get_karaoke_instance().splash_connected = bool(splash_connections)
             logging.info(f"Splash screen disconnected: {sid}")
             if sid == master_splash_id:
                 master_splash_id = None
